@@ -47,8 +47,9 @@ class DummyAimio:
             "data_offset": 512,
         }
 
-    def write_aim(self, path, arr, meta):
+    def write_aim(self, path, arr, meta, compress=True):
         self.last_write = (path, arr, meta)
+        self.last_compress = compress
         return {"path": path, "shape": tuple(arr.shape)}
 
 
@@ -292,3 +293,20 @@ def test_rsq_dispatch_preserves_raw_projection_axes_and_aliases(tmp_path, filena
 def test_rsq_dispatch_rejects_calibrated_or_spatial_volume_conversion(kwargs):
     with pytest.raises(ValueError, match="RSQ.*raw|RSQ.*projection"):
         api.read_image("scan.RSQ", **kwargs)
+
+
+def test_write_aim_compress_defaults_true_and_passes_through(monkeypatch):
+    backend = DummyAimio()
+    monkeypatch.setattr(api, "_aimio", backend)
+
+    arr = np.zeros((1, 1, 2), dtype=np.int8)
+    api.write_aim("out.AIM", arr)
+    assert backend.last_compress is True
+    api.write_aim("out.AIM", arr, compress=False)
+    assert backend.last_compress is False
+
+
+def test_write_aim_compress_must_be_bool(monkeypatch):
+    monkeypatch.setattr(api, "_aimio", DummyAimio())
+    with pytest.raises(TypeError, match="compress"):
+        api.write_aim("out.AIM", np.zeros((1, 1, 1), dtype=np.int8), compress="no")

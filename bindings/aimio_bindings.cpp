@@ -111,7 +111,7 @@ PYBIND11_MODULE(_aimio, m) {
         }
     }, py::arg("path"));
 
-    m.def("write_aim", [](const std::string &path, py::buffer b, py::dict meta) {
+    m.def("write_aim", [](const std::string &path, py::buffer b, py::dict meta, bool compress) {
         // Acquire buffer info
         py::buffer_info info = b.request();
         if (info.ndim != 3) throw std::runtime_error("Expected 3D array (z,y,x)");
@@ -148,6 +148,13 @@ PYBIND11_MODULE(_aimio, m) {
 
         // Determine dtype and call appropriate writer
         if (info.format == py::format_descriptor<int8_t>::format()) {
+            // AimIO picks a compressed char storage type (D1TbinCmp or
+            // D1TcharCmp) when aim_type is left undefined. compress=false
+            // forces plain uncompressed char storage (D1Tchar), which some
+            // consumers (e.g. Scanco's FE solver) require.
+            if (!compress) {
+                af.aim_type = AimIO::AIMFILE_TYPE_D1Tchar;
+            }
             af.WriteImageData(reinterpret_cast<const char*>(info.ptr));
         } else if (info.format == py::format_descriptor<int16_t>::format()) {
             af.WriteImageData(reinterpret_cast<const short*>(info.ptr));
@@ -158,7 +165,7 @@ PYBIND11_MODULE(_aimio, m) {
         }
 
         return aimfile_to_dict(af);
-    }, py::arg("path"), py::arg("array"), py::arg("meta") = py::dict());
+    }, py::arg("path"), py::arg("array"), py::arg("meta") = py::dict(), py::arg("compress") = true);
 
     m.def("isq_info", [](const std::string &path) {
         AimIO::IsqFile isq(path.c_str());

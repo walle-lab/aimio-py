@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.3 — unreleased
+
+- `write_aim(..., compress=False)` writes int8 AIMs with uncompressed char storage (`D1Tchar`) instead of letting AimIO choose a compressed type. Some readers, such as Scanco's FE solver, accept only uncompressed AIMs. The default (`compress=True`) is unchanged; int16 and float32 AIMs are always uncompressed.
+
 ## 0.4.2 — 2026-11-17
 
 - Read GOBJs whose empty slice records (width and height 0) carry 0 instead of 3 in field 7 (written by some Scanco exports), which previously failed with "Unsupported GOBJ contour structure at byte 512". Non-empty slice records still require 3, and the other record fields are still checked.

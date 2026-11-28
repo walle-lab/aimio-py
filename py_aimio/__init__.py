@@ -333,7 +333,7 @@ def image_info(path: str, format: str = "auto") -> dict:
 ImageInfo = image_info
 
 
-def write_aim(path: str, array, meta: dict = None, unit: str = None):
+def write_aim(path: str, array, meta: dict = None, unit: str = None, compress: bool = True):
     """Write an AIM file. Input is converted back to native units before writing.
 
     Parameters:
@@ -341,6 +341,10 @@ def write_aim(path: str, array, meta: dict = None, unit: str = None):
         array: numpy array to write (z,y,x)
         meta: metadata dict; if provided and contains 'processing_log' it will be used for conversions
         unit: optional override of the unit of `array` (e.g., 'HU', 'BMD', 'native')
+        compress: for int8 arrays, let AimIO choose a compressed storage type
+            (the default). False writes uncompressed char data, as required by
+            readers that cannot decompress AIM files (e.g. Scanco's FE
+            solver). int16 and float32 AIMs are always written uncompressed.
 
     Returns:
         header dict from the underlying write call.
@@ -386,7 +390,9 @@ def write_aim(path: str, array, meta: dict = None, unit: str = None):
     if isinstance(meta_out.get("processing_log"), dict):
         meta_out["processing_log"] = dict_to_log(meta_out["processing_log"])
 
-    return _aimio.write_aim(path, arr_native, meta_out)
+    if not isinstance(compress, bool):
+        raise TypeError("compress must be True or False")
+    return _aimio.write_aim(path, arr_native, meta_out, compress=compress)
 
 
 

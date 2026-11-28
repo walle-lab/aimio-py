@@ -108,7 +108,7 @@ Format-specific readers and metadata helpers are also available:
 - `read_gobj(path, value=127, crop="tight") -> (array, meta)`
 - `read_rsq(path, *, mmap=False) -> (counts, meta)`
 - `aim_info(path)`, `isq_info(path)`, `scv_info(path)`, `gobj_info(path)`, `rad_info(path)`, `rsq_info(path)`
-- `write_aim(path, array, meta=None, unit=None)`
+- `write_aim(path, array, meta=None, unit=None, compress=True)` (`compress=False` writes int8 AIMs uncompressed)
 - `get_aim_density_equation(processing_log)`
 - `get_aim_hu_equation(processing_log)`
 - `log_to_dict(log)`

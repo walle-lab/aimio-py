@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.3 — unreleased
+## 0.4.3 — 2026-11-28
 
 - `write_aim(..., compress=False)` writes int8 AIMs with uncompressed char storage (`D1Tchar`) instead of letting AimIO choose a compressed type. Some readers, such as Scanco's FE solver, accept only uncompressed AIMs. The default (`compress=True`) is unchanged; int16 and float32 AIMs are always uncompressed.
 

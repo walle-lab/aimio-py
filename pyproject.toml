@@ -7,5 +7,3 @@ requires = [
 ]
 build-backend = "setuptools.build_meta"
 
-[dependency-groups]
-extra = ["SimpleITK"]

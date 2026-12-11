@@ -67,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
 
     output_metadata_file = args.output_filename.with_suffix(".json")
     ## in case the output filetype is .nii.gz
-    output_metadata_file.replace(".nii.json", ".json")
+    output_metadata_file = Path(str(output_metadata_file).replace(".nii.json", ".json"))
     with open(output_metadata_file, "w") as f:
         json.dump(meta, f)
 

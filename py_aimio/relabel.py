@@ -24,7 +24,8 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     args = parser.parse_args(argv)
-    arr, meta = read_image(args.input_filename)
+
+    # Validate arguments before reading image
 
     if len(args.new_values) < len(args.target_values):
         if len(args.new_values) == 1:
@@ -35,7 +36,14 @@ def main(argv: list[str] | None = None) -> int:
             )
             return 1
 
-    for target, new in zip(args.new_values, args.target_values):
+    for v in args.new_values:
+        if v > 127:
+            print("Replacement values must be between 0 and 127")
+            return 1
+
+    arr, meta = read_image(args.input_filename)
+
+    for target, new in zip(args.target_values, args.new_values):
         arr[arr == target] = new
 
     write_aim(args.input_filename, arr, meta)
